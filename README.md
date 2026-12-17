@@ -21,8 +21,7 @@
 8. [CI/CD Pipeline](#8-cicd-pipeline)
 9. [Evidence](#9-evidence)
 10. [Research Findings](#10-research-findings)
-11. [Issues Encountered and Resolutions](#11-issues-encountered-and-resolutions)
-12. [Production Readiness Gaps](#12-production-readiness-gaps)
+11. [Production Readiness Gaps](#11-production-readiness-gaps)
 
 ---
 
@@ -33,7 +32,7 @@ Each requirement of the assignment is listed below with its status and supportin
 | Requirement | Status | Evidence |
 |---|---|---|
 | Application with a `/health` endpoint and at least one additional endpoint | Complete | `/health`, `/discount` and `/history` ([Section 2](#2-project-overview)) |
-| Minimum of 3 automated tests, including at least 1 negative test | Complete: 10 tests, 5 of them negative | [Section 5](#5-automated-tests) |
+| Minimum of 3 automated tests, including at least 1 negative test | Complete: 12 tests, 6 of them negative | [Section 5](#5-automated-tests) |
 | Dockerfile and application running in a container | Complete | [Section 7](#7-containerization), screenshots 02 to 04 |
 | Source published to a personal GitHub repository | Complete | Repository link above |
 | GitHub Actions pipeline: run tests on every push, then build the image | Complete | `.github/workflows/ci.yml`, [Section 8](#8-cicd-pipeline) |
@@ -128,9 +127,20 @@ The `.env` file holds local configuration and is excluded through `.gitignore`. 
 
 ## 5. Automated Tests
 
-The suite contains **10 automated tests**. The assignment required a minimum of 3, including at least 1 negative test.
+The suite contains **12 automated tests** (10 backend and 2 UI). The assignment required a minimum of 3, including at least 1 negative test.
 
-### Backend (Go): 8 tests
+### Test levels: UI, API and backend
+
+The tests cover the three levels taught in the session, plus an end-to-end check in the pipeline.
+
+| Level | What is tested | Tests | Tooling |
+|---|---|---|---|
+| **UI** | What the user sees and does: result display and error message on the page | 2 tests in `app.spec.ts` | Angular, Vitest |
+| **API** | HTTP requests and responses: endpoints, status codes and JSON bodies, including `400` for invalid input | 6 handler tests, sent through the real Gin router | Go `httptest` |
+| **Backend** | Business rules and data handling: validation, calculation and saving (or refusing to save) records | 2 service tests and 2 repository tests | Go `testing` |
+| **End-to-end (smoke)** | The built container running with a real PostgreSQL database | 1 pipeline step | GitHub Actions |
+
+### Backend (Go): 10 tests
 
 | Package | Test | Type | Verifies |
 |---|---|---|---|
@@ -406,19 +416,7 @@ In this project, the local database password is read from `.env`, which is not p
 
 ---
 
-## 11. Issues Encountered and Resolutions
-
-| Issue | Cause | Resolution |
-|---|---|---|
-| Docker Desktop reported "Virtual Machine Platform is not enabled" | The Windows features required by WSL 2 were not active | Verified that Virtual Machine Platform and Windows Subsystem for Linux were enabled, confirmed BIOS virtualization was enabled, ran `wsl --update`, confirmed WSL default version 2, and restarted Docker Desktop. The engine then started. |
-| Verbose test output exceeded one screenshot | `go test -v` prints many lines | Cleared the terminal, enlarged it and re-ran the tests so a single image shows all `PASS` and `ok` lines |
-| Search prompt (`fwd-i-search`) appeared when saving the modified test | Ctrl + S was pressed in the terminal instead of the editor | Exited the prompt, saved the file in the editor, and confirmed the change with `git status` |
-| `git diff` opened a pager | Git pages long output by default | Quit the pager and used `git --no-pager diff`. Confirmed in the editor that no test had been removed; the additional diff lines were whitespace alignment applied by `gofmt`. |
-| The failure screenshot initially showed only the end of the log | The failing assertion appears earlier in the log than the final exit-code line | Used the log search for `TestDiscount` so the `RUN` line, the expected and actual values, and the `FAIL` line appear together |
-
----
-
-## 12. Production Readiness Gaps
+## 11. Production Readiness Gaps
 
 This project demonstrates a test, package and verify workflow. It is not production-ready. A production release would additionally require:
 

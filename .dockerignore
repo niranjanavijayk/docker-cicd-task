@@ -1,0 +1,6 @@
+.git
+.env
+screenshots
+**/node_modules
+**/dist
+**/.angular

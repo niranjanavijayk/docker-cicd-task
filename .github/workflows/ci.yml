@@ -1,0 +1,51 @@
+name: CI
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Check test cases pass
+    runs-on: ubuntu-latest
+    env:
+      DB_PASSWORD: ci-only-${{ github.run_id }}   # throwaway value for this run
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: "1.25"
+          cache-dependency-path: backend/go.mod
+
+      - name: Run backend tests
+        working-directory: backend
+        run: |
+          go mod tidy
+          go test -v ./...
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Run UI tests
+        working-directory: frontend
+        run: |
+          npm ci
+          npm test
+
+      # The next steps are skipped if the tests fail
+      - name: Build Docker image
+        run: docker compose build
+
+      - name: Smoke test with Postgres
+        run: |
+          docker compose up -d --wait
+          curl --fail --retry 10 --retry-delay 1 --retry-all-errors "http://localhost:5000/discount?price=500&percent=10"
+          curl --fail http://localhost:5000/history

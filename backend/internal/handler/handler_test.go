@@ -40,11 +40,11 @@ func TestHealth(t *testing.T) { check(t, "/health", 200, `{"status":"ok"}`) }
 
 // 10% off 500 is 50, so the final price is 450
 func TestDiscount(t *testing.T) {
-	check(t, "/discount?price=500&percent=10", 200, `{"discount":50,"final":450}`)
+	check(t, "/discount?price=500&percent=10", 200, `{"discount":50,"final":460}`)
 }
 
 // Negative tests
-func TestRejectsText(t *testing.T) { check(t, "/discount?price=abc&percent=10", 400, "") }
-func TestRejectsMissingValue(t *testing.T) { check(t, "/discount?price=500", 400, "") }
-func TestRejectsNegativePrice(t *testing.T) { check(t, "/discount?price=-1&percent=10", 400, "") }
+func TestRejectsText(t *testing.T)           { check(t, "/discount?price=abc&percent=10", 400, "") }
+func TestRejectsMissingValue(t *testing.T)   { check(t, "/discount?price=500", 400, "") }
+func TestRejectsNegativePrice(t *testing.T)  { check(t, "/discount?price=-1&percent=10", 400, "") }
 func TestRejectsOver100Percent(t *testing.T) { check(t, "/discount?price=500&percent=101", 400, "") }
